@@ -55,6 +55,34 @@ class ProductReviewSerializer(serializers.ModelSerializer):
         user = self.context['user']
         return Review.objects.create(user=user, product_id=product_id, **validated_data)
 
+class AddCartItemSerializer(serializers.ModelSerializer):
+    product_id = serializers.IntegerField()
+
+    class Meta:
+        model = CartItem
+        fields = ['id', 'product_id', 'quantity']
+
+    def create(self, validated_data):
+        cart_id = self.context['cart_id']
+        product_id = validated_data['product_id']
+        quantity = validated_data['quantity']
+
+        try:
+            cart_item = CartItem.objects.get(cart_id=cart_id, product_id=product_id)
+            cart_item.quantity += quantity
+            cart_item.save()
+        except CartItem.DoesNotExist:
+            cart_item = CartItem.objects.create(cart_id=cart_id, product_id=product_id, quantity=quantity)
+
+        return cart_item
+
+class UpdateCartItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CartItem
+        fields = ['quantity']
+
+
+
 
 
 """
@@ -64,4 +92,13 @@ Difference between serializers and Model Serializers
     
     NOTE: 
     One of the major reason for a Serializer is with the aim of not displaying all your fields (configuration)
+"""
+
+"""
+Assignment:
+
+Date: 25/11/2026
+
+expose the end point that s able to add cartItems into cart 
+cart/cart_id/item
 """

@@ -15,4 +15,3 @@ class OrderSerializers(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = ['user', 'status', 'total', 'shipping_address']
-
